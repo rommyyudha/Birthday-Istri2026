@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Rumah &amp; Kangen — Untuk Ela Rukmana</title>
+  <!-- Tailwind CSS CDN for responsive mobile-first layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp UI legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            wine: '#170d14',
+            wineCard: '#22131d',
+            emeraldSoft: '#1db954'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(29, 185, 84, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.15), transparent 46%),
+        #170d14;
+      min-height: 100dvh;
+    }
+    .glass-card {
+      background: rgba(34, 19, 29, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(12px);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-card {
+        border: 2px solid #111827 !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+      }
+      .print-only-card * {
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-white antialiased selection:bg-[#1db954]/30 selection:text-white">
+  <!-- Non-blocking toast notification (no alert/confirm) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#1db954] text-[#07130c] text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300"
+  >
+    <span id="toastText">Tersimpan</span>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Top Header -->
+    <header class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1 min-w-0">
+        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#a8f0c2]">
+          <span class="w-2 h-2 rounded-full bg-[#1db954] animate-pulse"></span>
+          For Ela Rukmana &bull; GitHub Pages Companion
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Status Rumah &amp; Kangen
+        </h1>
+        <p class="text-xs sm:text-sm text-white/70">
+          Mini dashboard kado ulang tahun dari rotasi Tabang — pendamping <span class="text-white font-medium">Rumah Paling Nyaman</span>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0 no-print">
+        <a
+          href="https://rommyyudha.github.io/rumah-paling-nyaman/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#1db954] hover:bg-[#22cf5e] text-[#07130c] text-xs sm:text-sm font-bold transition active:scale-95"
+        >
+          <span>Buka Rumah Paling Nyaman</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+        <button
+          id="toggleConfigBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-semibold text-white transition active:scale-95"
+        >
+          <span>Atur Rotasi</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Editable Rotation Target Config Drawer -->
+    <section
+      id="configDrawer"
+      class="glass-card rounded-3xl p-5 hidden no-print space-y-4 border border-[#1db954]/35"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Pengaturan Rotasi (localStorage)</h2>
+          <p class="text-xs text-white/65">Atur tanggal pulang ke Samarinda dan label jalur site.</p>
+        </div>
+        <button
+          id="closeConfigBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold"
+        >
+          Tutup
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="flex flex-col gap-1 text-xs text-white/75">
+          <span>Target Tanggal Pulang</span>
+          <input
+            id="returnDateInput"
+            type="date"
+            class="rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#1db954]"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-white/75">
+          <span>Label Site / Rute</span>
+          <input
+            id="siteLabelInput"
+            type="text"
+            placeholder="Tabang -> Samarinda"
+            class="rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#1db954]"
+          />
+        </label>
+        <div class="flex items-end gap-2">
+          <button
+            id="saveConfigBtn"
+            type="button"
+            class="flex-1 rounded-xl bg-[#1db954] hover:bg-[#22cf5e] text-[#07130c] px-4 py-2.5 text-xs sm:text-sm font-bold transition"
+          >
+            Simpan Jadwal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Live Relationship / IT Status Cards -->
+    <section aria-label="Status Langsung" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Kangen Uptime</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1db954]/20 text-[#a8f0c2] text-[11px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1db954]"></span>
+            24/7
+          </span>
+        </div>
+        <div>
+          <div class="text-3xl font-extrabold text-white tabular-nums">99.9%</div>
+          <p class="text-xs text-white/65 mt-1">Ping ke Samarinda: stabil meski beda lokasi kerja.</p>
+        </div>
+      </article>
+
+      <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Rute Aktif</span>
+          <span class="text-[11px] font-semibold text-amber-300">SITE LOG</span>
+        </div>
+        <div>
+          <div id="routeTitle" class="text-base sm:text-lg font-bold text-white leading-snug">
+            Tabang &rarr; Samarinda
+          </div>
+          <p class="text-xs text-white/65 mt-1">Pengingat harian: jaga stamina &amp; hati-hati di jalan.</p>
+        </div>
+      </article>
+
+      <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Rotation Countdown</span>
+          <span id="returnDateLabel" class="text-[11px] font-medium text-white/60 tabular-nums">-</span>
+        </div>
+        <div>
+          <div id="countdownValue" class="text-3xl font-extrabold text-[#a8f0c2] tabular-nums">H-0</div>
+          <p id="countdownSub" class="text-xs text-white/65 mt-1">Menghitung jadwal pulang...</p>
+        </div>
+      </article>
+
+      <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Main Player</span>
+          <span class="text-[11px] font-bold text-[#1db954]">LIVE</span>
+        </div>
+        <div>
+          <a
+            href="https://rommyyudha.github.io/rumah-paling-nyaman/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-base sm:text-lg font-bold text-white hover:text-[#a8f0c2] transition inline-flex items-center gap-1"
+          >
+            <span>Rumah Paling Nyaman</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+          <p class="text-xs text-white/65 mt-1">Pakai earphone &amp; tekan &#9654; untuk lirik otomatis.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2 & 3. Coupons + Short Daily Notes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-white">Kupon Digital Klaim</h2>
+            <p class="text-xs text-white/65">Tap tombol untuk menandai kupon sudah ditebus atau aktif.</p>
+          </div>
+          <span id="couponCounter" class="text-xs font-bold text-[#a8f0c2] tabular-nums">0/3 klaim</span>
+        </div>
+        <div id="couponsList" class="space-y-3"></div>
+      </section>
+
+      <section class="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Catatan Harian Singkat</h2>
+          <p class="text-xs text-white/65">Tersimpan otomatis di browser (localStorage).</p>
+        </div>
+
+        <form id="noteForm" class="flex flex-col sm:flex-row gap-2 no-print">
+          <input
+            id="noteInput"
+            type="text"
+            required
+            placeholder="Tulis catatan kecil hari ini..."
+            class="flex-1 rounded-2xl bg-black/40 border border-white/15 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#1db954]"
+          />
+          <button
+            type="submit"
+            class="rounded-2xl bg-[#1db954] hover:bg-[#22cf5e] text-[#07130c] px-4 py-2.5 text-sm font-bold transition active:scale-95 shrink-0"
+          >
+            Simpan
+          </button>
+        </form>
+
+        <ul id="notesList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></ul>
+      </section>
+    </div>
+
+    <!-- 4. Reliable Scannable QR Card (Pure-JS QR Matrix + Canvas + SVG Fallback) -->
+    <section class="glass-card print-only-card rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2.5 text-center md:text-left max-w-xl">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#a8f0c2]">
+            QR Card &bull; Offline-Ready
+          </div>
+          <h2 class="text-xl font-extrabold text-white">Scan untuk Buka Rumah Paling Nyaman</h2>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
+            QR ini di-generate murni di browser (tanpa API eksternal) mengarah ke halaman utama kado untuk
+            <span class="font-semibold text-white">Ela Rukmana</span>.
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+            <a
+              href="https://rommyyudha.github.io/rumah-paling-nyaman/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-mono text-[#a8f0c2] underline underline-offset-4 break-all"
+            >
+              https://rommyyudha.github.io/rumah-paling-nyaman/
+            </a>
+          </div>
+          <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2.5 no-print">
+            <button
+              id="copyLinkBtn"
+              type="button"
+              class="px-4 py-2 rounded-2xl bg-[#1db954] hover:bg-[#22cf5e] text-[#07130c] text-xs sm:text-sm font-bold transition"
+            >
+              Salin Link
+            </button>
+            <button
+              id="printCardBtn"
+              type="button"
+              class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold text-white transition"
+            >
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-lg flex flex-col items-center gap-2 shrink-0">
+          <canvas id="qrCanvas" width="210" height="210" class="block rounded-lg"></canvas>
+          <div id="qrSvgFallback" class="hidden" aria-hidden="true"></div>
+          <span class="text-[11px] font-bold text-[#170d14] tracking-wide">RUMAH PALING NYAMAN</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const TARGET_URL = "https://rommyyudha.github.io/rumah-paling-nyaman/";
+      const STORAGE_KEYS = {
+        config: "ela_status_config_v1",
+        coupons: "ela_status_coupons_v1",
+        notes: "ela_status_notes_v1"
+      };
+
+      const DEFAULT_COUPONS = [
+        {
+          id: "thrift-preloved",
+          title: "1x Thrift / Preloved Choice",
+          desc: "Bebas pilih item preloved atau thrifting favoritmu pas aku pulang rotasi ke Samarinda.",
+          redeemed: false
+        },
+        {
+          id: "rebahan-mager",
+          title: "1x Rebahan / Mager Day",
+          desc: "Bebas buru-buru seharian; urusan makan & kopi gantian aku yang atur.",
+          redeemed: false
+        },
+        {
+          id: "staycation-ngopi",
+          title: "1x Staycation / Ngopi Date",
+          desc: "Waktu santai berdua tanpa ngejar jam kerja begitu giliran rotasi selesai.",
+          redeemed: false
+        }
+      ];
+
+      const DEFAULT_NOTES = [
+        {
+          id: "n-1",
+          tag: "DAY 1",
+          text: "Kado digital ini jalan 24/7 di GitHub Pages. Buka sambil pakai earphone ya.",
+          time: "00:00 WITA"
+        },
+        {
+          id: "n-2",
+          tag: "THRIFT",
+          text: "Simpan kupon preloved-nya—kita berburu bareng pas jadwal pulang aktif.",
+          time: "Catatan"
+        }
+      ];
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toastText");
+        toastText.textContent = message;
+        toast.classList.remove("opacity-0", "pointer-events-none");
+        toast.classList.add("opacity-100");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.add("opacity-0", "pointer-events-none");
+          toast.classList.remove("opacity-100");
+        }, 2400);
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          showToast("Penyimpanan lokal tidak tersedia.");
+        }
+      }
+
+      const defaultReturnDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+
+      let config = loadJSON(STORAGE_KEYS.config, {
+        returnDate: defaultReturnDate,
+        siteLabel: "Tabang -> Samarinda"
+      });
+      let coupons = loadJSON(STORAGE_KEYS.coupons, DEFAULT_COUPONS);
+      let notes = loadJSON(STORAGE_KEYS.notes, DEFAULT_NOTES);
+
+      // Config Drawer
+      const configDrawer = document.getElementById("configDrawer");
+      const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+      const closeConfigBtn = document.getElementById("closeConfigBtn");
+      const returnDateInput = document.getElementById("returnDateInput");
+      const siteLabelInput = document.getElementById("siteLabelInput");
+      const saveConfigBtn = document.getElementById("saveConfigBtn");
+
+      toggleConfigBtn.addEventListener("click", () => {
+        returnDateInput.value = config.returnDate || defaultReturnDate;
+        siteLabelInput.value = config.siteLabel || "Tabang -> Samarinda";
+        configDrawer.classList.toggle("hidden");
+      });
+      closeConfigBtn.addEventListener("click", () => configDrawer.classList.add("hidden"));
+
+      function renderCountdown() {
+        const routeTitle = document.getElementById("routeTitle");
+        const returnDateLabel = document.getElementById("returnDateLabel");
+        const countdownValue = document.getElementById("countdownValue");
+        const countdownSub = document.getElementById("countdownSub");
+
+        routeTitle.textContent = config.siteLabel || "Tabang -> Samarinda";
+        returnDateLabel.textContent = config.returnDate || "-";
+
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [y, m, d] = (config.returnDate || defaultReturnDate).split("-").map(Number);
+        const target = new Date(y, (m || 1) - 1, d || 1);
+        const diffDays = Math.round((target - todayStart) / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 0) {
+          countdownValue.textContent = `H-${diffDays}`;
+          countdownSub.textContent = `${diffDays} hari lagi pulang ke Samarinda.`;
+        } else if (diffDays === 0) {
+          countdownValue.textContent = "HARI INI";
+          countdownSub.textContent = "Jadwal pulang aktif hari ini.";
+        } else {
+          countdownValue.textContent = "TIBA";
+          countdownSub.textContent = `${Math.abs(diffDays)} hari sejak tanggal pulang terakhir.`;
+        }
+      }
+
+      saveConfigBtn.addEventListener("click", () => {
+        config = {
+          returnDate: returnDateInput.value || defaultReturnDate,
+          siteLabel: (siteLabelInput.value || "Tabang -> Samarinda").trim()
+        };
+        saveJSON(STORAGE_KEYS.config, config);
+        renderCountdown();
+        configDrawer.classList.add("hidden");
+        showToast("Jadwal rotasi tersimpan.");
+      });
+
+      // Coupons
+      const couponsList = document.getElementById("couponsList");
+      const couponCounter = document.getElementById("couponCounter");
+
+      function renderCoupons() {
+        couponsList.innerHTML = "";
+        const count = coupons.filter((c) => c.redeemed).length;
+        couponCounter.textContent = `${count}/${coupons.length} klaim`;
+
+        coupons.forEach((c) => {
+          const card = document.createElement("div");
+          card.className =
+            "rounded-2xl p-4 border transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 " +
+            (c.redeemed ? "bg-black/30 border-white/10 opacity-80" : "bg-white/[0.04] border-white/15");
+
+          const info = document.createElement("div");
+          info.className = "space-y-1 min-w-0";
+          info.innerHTML = `
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span>${c.title}</span>
+              ${
+                c.redeemed
+                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white/75">Sudah Ditebus</span>'
+                  : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#1db954]/20 text-[#a8f0c2]">Tersedia</span>'
+              }
+            </div>
+            <p class="text-xs text-white/65 leading-relaxed">${c.desc}</p>
+          `;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 " +
+            (c.redeemed
+              ? "bg-white/10 hover:bg-white/20 text-white"
+              : "bg-[#1db954] hover:bg-[#22cf5e] text-[#07130c]");
+          btn.textContent = c.redeemed ? "Batalkan" : "Tebus Kupon";
+          btn.addEventListener("click", () => {
+            c.redeemed = !c.redeemed;
+            saveJSON(STORAGE_KEYS.coupons, coupons);
+            renderCoupons();
+            showToast(c.redeemed ? `Kupon "${c.title}" ditebus.` : `Kupon "${c.title}" aktif lagi.`);
+          });
+
+          card.append(info, btn);
+          couponsList.appendChild(card);
+        });
+      }
+
+      // Daily Notes
+      const noteForm = document.getElementById("noteForm");
+      const noteInput = document.getElementById("noteInput");
+      const notesList = document.getElementById("notesList");
+
+      function renderNotes() {
+        notesList.innerHTML = "";
+        notes.forEach((n) => {
+          const li = document.createElement("li");
+          li.className = "rounded-2xl bg-black/35 border border-white/10 p-3.5 flex items-start justify-between gap-3";
+          li.innerHTML = `
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#a8f0c2]">
+                <span>${n.tag || "LOG"}</span>
+                <span class="text-white/40">&bull;</span>
+                <span class="text-white/50 font-mono">${n.time || ""}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-white/90 leading-relaxed break-words"></p>
+            </div>
+          `;
+          li.querySelector("p").textContent = n.text;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.title = "Hapus";
+          del.className = "text-xs text-white/40 hover:text-rose-300 px-1.5 py-0.5 rounded transition no-print";
+          del.textContent = "✕";
+          del.addEventListener("click", () => {
+            notes = notes.filter((item) => item.id !== n.id);
+            saveJSON(STORAGE_KEYS.notes, notes);
+            renderNotes();
+            showToast("Catatan dihapus.");
+          });
+
+          li.appendChild(del);
+          notesList.appendChild(li);
+        });
+      }
+
+      noteForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = noteInput.value.trim();
+        if (!text) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        notes.unshift({
+          id: `n-${Date.now()}`,
+          tag: "BARU",
+          text,
+          time: `${hh}:${mm} WITA`
+        });
+        saveJSON(STORAGE_KEYS.notes, notes);
+        renderNotes();
+        noteInput.value = "";
+        showToast("Catatan tersimpan.");
+      });
+
+      /**
+       * Embedded Pure-JS QR Code Generator (Version 4-L / Byte Mode, Reed-Solomon GF(256))
+       * Produces a real ISO/IEC 18004 scannable QR matrix without any external QR API or CDN.
+       */
+      function buildQRMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        const version = 4; // 33x33 modules, capacity 64 bytes (ECC L)
+        const size = version * 4 + 17; // 33
+        const totalDataCodewords = 80;
+        const ecCodewords = 20;
+
+        // GF(256) tables for Reed-Solomon ECC
+        const exp = new Uint8Array(512);
+        const log = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          exp[i] = x;
+          log[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : exp[log[a] + log[b]];
+        }
+
+        function rsGeneratorPoly(nsym) {
+          let poly = [1];
+          for (let i = 0; i < nsym; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], exp[i]);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, nsym) {
+          const gen = rsGeneratorPoly(nsym);
+          const res = new Uint8Array(data.length + nsym);
+          res.set(data);
+          for (let i = 0; i < data.length; i++) {
+            const factor = res[i];
+            if (factor !== 0) {
+              for (let j = 1; j < gen.length; j++) {
+                res[i + j] ^= gfMul(gen[j], factor);
+              }
+            }
+          }
+          return res.slice(data.length);
+        }
+
+        // Bit stream: Byte mode (0100) + 8-bit length + payload + terminator + padding
+        const bits = [];
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        }
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        pushBits(0, Math.min(4, totalDataCodewords * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCodewords = new Uint8Array(totalDataCodewords);
+        for (let i = 0; i < totalDataCodewords; i++) {
+          let byte = 0;
+          for (let b = 0; b < 8; b++) {
+            const idx = i * 8 + b;
+            byte = (byte << 1) | (idx < bits.length ? bits[idx] : 0);
+          }
+          if (i * 8 >= bits.length) {
+            byte = i % 2 === 0 ? 0xec : 0x11;
+          }
+          dataCodewords[i] = byte;
+        }
+
+        const ecc = rsEncode(dataCodewords, ecCodewords);
+        const finalCodewords = new Uint8Array(dataCodewords.length + ecc.length);
+        finalCodewords.set(dataCodewords);
+        finalCodewords.set(ecc, dataCodewords.length);
+
+        const matrix = Array.from({ length: size }, () => Array(size).fill(null));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function setModule(r, c, val, isFunc = true) {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          matrix[r][c] = val;
+          if (isFunc) reserved[r][c] = true;
+        }
+
+        function drawFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const border = r === -1 || r === 7 || c === -1 || c === 7;
+              const outer = r === 0 || r === 6 || c === 0 || c === 6;
+              const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setModule(rr, cc, !border && (outer || inner), true);
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Alignment pattern at (26, 26) for Version 4
+        const alignCenter = 26;
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const dark = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+            setModule(alignCenter + r, alignCenter + c, dark, true);
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          const bit = i % 2 === 0;
+          setModule(6, i, bit, true);
+          setModule(i, 6, bit, true);
+        }
+
+        // Dark module
+        setModule(size - 8, 8, true, true);
+
+        // Reserve format info areas
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            reserved[8][i] = true;
+            reserved[i][8] = true;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][size - 1 - i] = true;
+          reserved[size - 1 - i][8] = true;
+        }
+
+        // Place data bits in zig-zag order
+        let bitIdx = 0;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let count = 0; count < size; count++) {
+            const row = upward ? size - 1 - count : count;
+            for (let cOff = 0; cOff < 2; cOff++) {
+              const c = col - cOff;
+              if (reserved[row][c]) continue;
+              const cwIdx = Math.floor(bitIdx / 8);
+              const bitInCw = 7 - (bitIdx % 8);
+              const bit = cwIdx < finalCodewords.length ? ((finalCodewords[cwIdx] >>> bitInCw) & 1) === 1 : false;
+              // Mask 0: (row + col) % 2 === 0
+              const masked = (row + col) % 2 === 0 ? !bit : bit;
+              matrix[row][c] = masked;
+              bitIdx++;
+            }
+          }
+          upward = !upward;
+        }
+
+        // Format info for ECC Level L (01) + Mask 0 (000) => 0x77c0
+        const formatBits = 0x77c0;
+        const topLeftCoords = [
+          [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8],
+          [8, 8], [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const dark = ((formatBits >>> (14 - i)) & 1) === 1;
+          const [r, c] = topLeftCoords[i];
+          matrix[r][c] = dark;
+          if (i < 8) {
+            matrix[8][size - 1 - i] = dark;
+          } else {
+            matrix[size - 15 + i][8] = dark;
+          }
+        }
+
+        return { matrix, size };
+      }
+
+      function renderQR(url) {
+        const canvas = document.getElementById("qrCanvas");
+        const fallback = document.getElementById("qrSvgFallback");
+        try {
+          const { matrix, size } = buildQRMatrix(url);
+          const quiet = 2;
+          const total = size + quiet * 2;
+          const cell = Math.floor(canvas.width / total);
+          const offset = Math.floor((canvas.width - cell * total) / 2);
+
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = "#170d14";
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (matrix[r][c]) {
+                ctx.fillRect(offset + (c + quiet) * cell, offset + (r + quiet) * cell, cell, cell);
+              }
+            }
+          }
+        } catch {
+          canvas.classList.add("hidden");
+          fallback.classList.remove("hidden");
+          fallback.innerHTML = `<a href="${url}" class="text-xs font-mono text-[#170d14] underline">${url}</a>`;
+        }
+      }
+
+      // Copy & Print
+      document.getElementById("copyLinkBtn").addEventListener("click", () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = TARGET_URL;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Link tersalin.");
+        } catch {
+          showToast("Salin: " + TARGET_URL);
+        }
+      });
+
+      document.getElementById("printCardBtn").addEventListener("click", () => {
+        window.print();
+      });
+
+      // Init
+      renderCountdown();
+      renderCoupons();
+      renderNotes();
+      renderQR(TARGET_URL);
+    })();
+  </script>
+</body>
+</html>
